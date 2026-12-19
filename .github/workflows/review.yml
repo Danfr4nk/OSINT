@@ -1,0 +1,22 @@
+name: Check existing Cueframe build
+on:
+  push:
+    branches: ['recovery/pages']
+permissions:
+  contents: read
+jobs:
+  assets:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check availability of public distribution assets
+        run: |
+          set -eu
+          origin=https://cueframe-review-v2.flutteringleopard1.chatgpt.site
+          curl --fail --max-time 25 -sS "$origin/" -o index.html
+          grep -Eo '(<title>[^<]*|/assets/[A-Za-z0-9._/-]+)' index.html | head -20
+          grep -q Cueframe index.html
+          js=$(grep -Eo '/assets/index-[A-Za-z0-9_-]+.js' index.html | head -1)
+          test -n "$js"
+          curl --fail --max-time 25 -sS "$origin$js" -o main.js
+          grep -Eo '[A-Za-z0-9._-]+\.(wasm|task|js|css|woff2)' main.js | sort -u | head -65
+          sha256sum index.html main.js
