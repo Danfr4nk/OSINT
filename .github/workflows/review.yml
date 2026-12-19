@@ -1,20 +1,25 @@
-name: Check Cueframe application paths
+name: Verify live Pages release
 on:
   push:
     branches: ['recovery/pages']
 permissions:
   contents: read
 jobs:
-  inspect:
+  live:
     runs-on: ubuntu-latest
+    timeout-minutes: 6
     steps:
-      - name: Identify application asset paths and startup code
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save --ignore-scripts playwright-core@1.66.0
+      - name: Run synthetic upload and export checks on the public URL
+        env:
+          SMOKE_URL: https://danfr4nk.github.io/OSINT/
         run: |
-          curl -fsS --max-time 30 https://cueframe-review-v2.flutteringleopard1.chatgpt.site/assets/index-Cz0EaA6h.js -o main.js
-          python3 - <<'PY'
-          import re
-          data=open('main.js').read()
-          for m in re.finditer(r'(?:compat/convert|models/pose|demo/interview|ocr/|analysis\.json|writing\.mp4|/assets/face-|Upload video|Interview sample|SAMPLE SESSION|interview\.mp4|writing-sample|\.onclick=\(\)=>\w+\(\w+\),)',data):
-              print(data[m.start()-60:m.end()+60])
-          print(data[-420:])
-          PY
+          curl -fsSL "$SMOKE_URL" | grep -F 'src/intake.js'
+          npm run smoke
