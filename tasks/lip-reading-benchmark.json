@@ -1,0 +1,11 @@
+{
+  "id": "lip-reading-benchmark",
+  "owner": "chatgpt",
+  "reviewer": "sammy",
+  "needs": [],
+  "files": [
+    "lipreading/README.md",
+    "lipreading/benchmark.py",
+    "lipreading/test_benchmark.py"
+  ]
+}
