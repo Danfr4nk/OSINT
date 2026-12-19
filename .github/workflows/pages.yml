@@ -7,7 +7,8 @@ on:
     paths-ignore:
       - '**/*.md'
       - '.github/ISSUE_TEMPLATE/**'
-      - '.github/workflows/pages.yml'
+      - 'OSINT.zip'
+      - '.github/workflows/recover.yml'
   workflow_dispatch:
 
 permissions:
@@ -34,9 +35,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
-      - run: npm ci
-      - run: npm test
+      - run: node --test tests/*.test.js
   preview:
     runs-on: ubuntu-latest
     timeout-minutes: 12
@@ -47,11 +46,15 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
-      - run: npm ci
-      - run: npm run build:pages
+      - run: npm install --no-save --ignore-scripts playwright-core@1.66.0
+      - run: python3 scripts/build.py
       - name: Upload, decode, analyze and export in Chrome
-        run: npm run smoke
+        run: |
+          mkdir site
+          ln -s "$PWD/dist" site/OSINT
+          python3 -m http.server 8080 --bind 127.0.0.1 --directory site >/tmp/preview.log 2>&1 &
+          trap 'kill $!' EXIT
+          node tests/uploads.mjs
       - uses: actions/upload-pages-artifact@v3
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         with:

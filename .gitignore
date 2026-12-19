@@ -1,0 +1,11 @@
+node_modules/
+dist/
+site/
+.worktrees/
+.env*
+*.mov
+*.mp4
+*.webm
+*.wav
+*.mp3
+*-cueframe.json

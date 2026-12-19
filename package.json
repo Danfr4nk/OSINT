@@ -1,0 +1,16 @@
+{
+  "name": "cueframe",
+  "version": "5.0.0",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "agent": "node scripts/agent.mjs",
+    "build": "python3 scripts/build.py",
+    "build:pages": "python3 scripts/build.py",
+    "smoke": "node tests/uploads.mjs",
+    "test": "node --test tests/*.test.js"
+  },
+  "devDependencies": {
+    "playwright-core": "1.66.0"
+  }
+}

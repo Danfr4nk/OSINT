@@ -1,0 +1,12 @@
+#demo,#writing-sample{display:none!important}
+#choose-recording{
+  position:absolute;z-index:8;inset:10px;border:1px dashed #616371;border-radius:10px;
+  background:radial-gradient(ellipse at 50% 35%,#24232a,#101116 78%);color:#eceef4;
+  display:grid;place-content:center;justify-items:center;gap:9px;cursor:pointer;
+  font:500 clamp(13px,1.3vw,18px) 'Inter Variable',system-ui,sans-serif;
+}
+#choose-recording:hover,#choose-recording:focus-visible,#choose-recording.drag{border-color:#ffab62;background:#251f1e}
+#choose-recording[hidden]{display:none}
+#choose-recording svg{width:clamp(26px,3vw,44px);color:#ffab62;margin-bottom:6px}
+#choose-recording small{color:#b7b9c6;font-size:13px}
+@media(max-width:550px){#choose-recording{inset:4px}#choose-recording small{display:none}}
