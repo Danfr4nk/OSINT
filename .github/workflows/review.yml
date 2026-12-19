@@ -1,22 +1,20 @@
-name: Check existing Cueframe build
+name: Check Cueframe application paths
 on:
   push:
     branches: ['recovery/pages']
 permissions:
   contents: read
 jobs:
-  assets:
+  inspect:
     runs-on: ubuntu-latest
     steps:
-      - name: Check availability of public distribution assets
+      - name: Identify application asset paths and startup code
         run: |
-          set -eu
-          origin=https://cueframe-review-v2.flutteringleopard1.chatgpt.site
-          curl --fail --max-time 25 -sS "$origin/" -o index.html
-          grep -Eo '(<title>[^<]*|/assets/[A-Za-z0-9._/-]+)' index.html | head -20
-          grep -q Cueframe index.html
-          js=$(grep -Eo '/assets/index-[A-Za-z0-9_-]+.js' index.html | head -1)
-          test -n "$js"
-          curl --fail --max-time 25 -sS "$origin$js" -o main.js
-          grep -Eo '[A-Za-z0-9._-]+\.(wasm|task|js|css|woff2)' main.js | sort -u | head -65
-          sha256sum index.html main.js
+          curl -fsS --max-time 30 https://cueframe-review-v2.flutteringleopard1.chatgpt.site/assets/index-Cz0EaA6h.js -o main.js
+          python3 - <<'PY'
+          import re
+          data=open('main.js').read()
+          for m in re.finditer(r'(?:compat/convert|models/pose|demo/interview|ocr/|analysis\.json|writing\.mp4|/assets/face-|Upload video|Interview sample|SAMPLE SESSION|interview\.mp4|writing-sample|\.onclick=\(\)=>\w+\(\w+\),)',data):
+              print(data[m.start()-60:m.end()+60])
+          print(data[-420:])
+          PY
