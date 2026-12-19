@@ -1,0 +1,44 @@
+name: Recover verified source archive
+on:
+  push:
+    branches: [main]
+    paths: ['OSINT.zip']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  restore:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the archive against the locally tested Git tree
+        run: |
+          set -eu
+          python3 - <<'PY'
+          from pathlib import Path
+          from zipfile import ZipFile
+          import os
+          with ZipFile('OSINT.zip') as z:
+              assert len(z.infolist()) < 100
+              assert sum(f.file_size for f in z.infolist()) < 12000000
+              for f in z.infolist():
+                  p=Path(f.filename)
+                  assert p.parts[0]=='OSINT' and not set(p.parts).intersection({'..','.git'})
+              z.extractall(os.environ['RUNNER_TEMP']+'/source')
+          PY
+          cd "$RUNNER_TEMP/source/OSINT"
+          git init -q
+          git add --force .
+          test "$(git write-tree)" = d80d929ec2218594c7df29d1a398ee841978de4a
+      - name: Import verified application on a separate branch
+        run: |
+          set -eu
+          git switch -c import/verified-cueframe
+          rsync -a --exclude='.git/' --exclude='.github/workflows/' "$RUNNER_TEMP/source/OSINT/" ./
+          git rm OSINT.zip
+          git add .
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Restore verified Cueframe source and tests'
+          git push origin HEAD:refs/heads/import/verified-cueframe
